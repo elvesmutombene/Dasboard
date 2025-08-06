@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard MozVendas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f4f8;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #1a73e8;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    .container {
+      padding: 1rem;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .filters button {
+      margin: 5px;
+      padding: 0.5rem 1rem;
+      border: none;
+      background: #e0e0e0;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .filters button:hover {
+      background: #c6c6c6;
+    }
+    .products span, .payments span {
+      display: inline-block;
+      background: #f1f1f1;
+      padding: 0.5rem;
+      margin: 0.25rem;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MozVendas - Dashboard</h1>
+  </header>
+  <div class="container">
+    <div class="card">
+      <h3>Produtos em destaque</h3>
+      <div class="products">
+        <span>Curso Canva Pro</span>
+        <span>Ebook Bolo no Pote</span>
+        <span>Guia do Empreendedor</span>
+      </div>
+    </div><div class="card">
+  <h3>Filtrar por período</h3>
+  <div class="filters">
+    <button onclick="setSales(3)">Hoje</button>
+    <button onclick="setSales(5)">Ontem</button>
+    <button onclick="setSales(12)">Últimos 7 dias</button>
+    <button onclick="setSales(25)">Últimos 30 dias</button>
+    <button onclick="setSales(42)">Sempre</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Total de Vendas</h3>
+  <p id="total-vendas">0 vendas</p>
+</div>
+
+<div class="card">
+  <h3>Meios de Pagamento</h3>
+  <div class="payments">
+    <span>M-Pesa</span>
+    <span>E-Mola</span>
+    <span>Banco</span>
+  </div>
+</div>
+
+  </div>  <script>
+    function setSales(valor) {
+      document.getElementById("total-vendas").innerText = valor + " vendas";
+    }
+  </script></body>
+</html>
