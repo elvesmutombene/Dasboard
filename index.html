@@ -1,91 +1,164 @@
-<!DOCTYPE html><html lang="pt">
+<!DOCTYPE html>
+<html lang="pt">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard MozVendas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MozVendas</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      background-color: #f2f4f8;
+      background: #f8f8f8;
       margin: 0;
       padding: 0;
     }
-    header {
-      background-color: #1a73e8;
-      color: white;
-      padding: 1rem;
+    .container {
+      max-width: 480px;
+      margin: auto;
+      background: white;
+      padding: 2rem;
+      margin-top: 5vh;
+      border-radius: 12px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    h2 {
       text-align: center;
     }
-    .container {
-      padding: 1rem;
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+    .dashboard {
+      text-align: center;
     }
     .card {
-      background: white;
-      border-radius: 10px;
+      background: #e3f2fd;
       padding: 1rem;
-      margin-bottom: 1rem;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-top: 1rem;
+      border-radius: 8px;
     }
-    .filters button {
-      margin: 5px;
-      padding: 0.5rem 1rem;
-      border: none;
-      background: #e0e0e0;
-      border-radius: 5px;
-      cursor: pointer;
+    #logout {
+      background: #e53935;
+      color: white;
     }
-    .filters button:hover {
-      background: #c6c6c6;
-    }
-    .products span, .payments span {
-      display: inline-block;
-      background: #f1f1f1;
-      padding: 0.5rem;
-      margin: 0.25rem;
-      border-radius: 5px;
+    .alert {
+      font-size: 0.9rem;
+      color: #e53935;
+      margin-top: 5px;
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>MozVendas - Dashboard</h1>
-  </header>
-  <div class="container">
-    <div class="card">
-      <h3>Produtos em destaque</h3>
-      <div class="products">
-        <span>Curso Canva Pro</span>
-        <span>Ebook Bolo no Pote</span>
-        <span>Guia do Empreendedor</span>
-      </div>
-    </div><div class="card">
-  <h3>Filtrar por período</h3>
-  <div class="filters">
-    <button onclick="setSales(3)">Hoje</button>
-    <button onclick="setSales(5)">Ontem</button>
-    <button onclick="setSales(12)">Últimos 7 dias</button>
-    <button onclick="setSales(25)">Últimos 30 dias</button>
-    <button onclick="setSales(42)">Sempre</button>
+
+  <div class="container" id="auth">
+    <h2>MozVendas - Login</h2>
+    <input type="email" id="email" placeholder="E-mail" />
+    <div class="alert">Use um e-mail real</div>
+    <input type="password" id="password" placeholder="Senha" />
+    <div class="alert">Use a senha correta</div>
+    <button onclick="login()">Entrar</button>
+    <button onclick="signup()">Criar Conta</button>
   </div>
-</div>
 
-<div class="card">
-  <h3>Total de Vendas</h3>
-  <p id="total-vendas">0 vendas</p>
-</div>
-
-<div class="card">
-  <h3>Meios de Pagamento</h3>
-  <div class="payments">
-    <span>M-Pesa</span>
-    <span>E-Mola</span>
-    <span>Banco</span>
+  <div class="container" id="dashboard" style="display:none;">
+    <h2>Bem-vindo à MozVendas</h2>
+    <div id="dados" class="dashboard"></div>
+    <button id="logout" onclick="logout()">Sair</button>
   </div>
-</div>
 
-  </div>  <script>
-    function setSales(valor) {
-      document.getElementById("total-vendas").innerText = valor + " vendas";
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDN6WD6rxB7CqqK-OMRTkzJlSz-xNbe_Ks",
+      authDomain: "xavamoz.firebaseapp.com",
+      projectId: "xavamoz",
+      storageBucket: "xavamoz.appspot.com",
+      messagingSenderId: "681441008756",
+      appId: "1:681441008756:web:433985ef3f374672b78521"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    function login() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          document.getElementById("auth").style.display = "none";
+          document.getElementById("dashboard").style.display = "block";
+          carregarDados();
+        })
+        .catch((error) => alert("Erro ao entrar: " + error.message));
     }
-  </script></body>
+
+    function signup() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      auth.createUserWithEmailAndPassword(email, password)
+        .then(() => {
+          alert("Conta criada com sucesso!");
+          login();
+        })
+        .catch((error) => alert("Erro ao criar conta: " + error.message));
+    }
+
+    function logout() {
+      auth.signOut().then(() => {
+        document.getElementById("auth").style.display = "block";
+        document.getElementById("dashboard").style.display = "none";
+      });
+    }
+
+    function carregarDados() {
+      const uid = auth.currentUser.uid;
+      const painel = document.getElementById("dados");
+      painel.innerHTML = "<p>Carregando vendas...</p>";
+
+      db.collection("vendas")
+        .where("uid", "==", uid)
+        .get()
+        .then(snapshot => {
+          let total = 0;
+          let html = `<div class="card"><h3>Histórico de Vendas</h3>`;
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            total += Number(data.valor);
+            html += `<p><strong>${data.produto}</strong> - ${data.valor} MZN (${data.metodo})</p>`;
+          });
+          html += `<hr><p><strong>Total:</strong> ${total} MZN</p></div>`;
+          painel.innerHTML = html;
+        });
+    }
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        document.getElementById("auth").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        carregarDados();
+        registrarVendaFake(user.uid); // venda fictícia
+      }
+    });
+
+    function registrarVendaFake(uid) {
+      const produtos = ["Curso HTML", "E-book Bolos", "Pack WhatsApp", "App Delivery"];
+      const metodos = ["M-Pesa", "E-Mola", "Banco"];
+      const venda = {
+        uid: uid,
+        produto: produtos[Math.floor(Math.random() * produtos.length)],
+        metodo: metodos[Math.floor(Math.random() * metodos.length)],
+        valor: (Math.floor(Math.random() * 1000) + 100).toString(),
+        timestamp: new Date()
+      };
+      db.collection("vendas").add(venda);
+    }
+  </script>
+</body>
 </html>
